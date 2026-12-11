@@ -19,7 +19,6 @@ import {
   BookOpen,
   CalendarDays,
   FileText,
-  RotateCcw,
   Send,
 } from 'lucide-react';
 import {
@@ -86,6 +85,13 @@ const toDraft = (id: string, subject: SubjectConfig): SubjectDraft => {
 };
 
 const RETURNED_OUTPUT_KEY = 'study-planner-returned-output';
+const PLANNER_STORAGE_KEY = 'study-planner-config';
+
+type SavedPlannerState = {
+  config: PlannerConfig;
+  selected: string;
+  draft: SubjectDraft;
+};
 
 function decodeBase64Utf8(encoded: string): string {
   const binary = window.atob(decodeURIComponent(encoded));
@@ -107,7 +113,58 @@ export default function PlannerPage() {
   const [newId, setNewId] = useState('');
   const [newName, setNewName] = useState('');
   const [groupSelection, setGroupSelection] = useState<string[]>([]);
+  const [storageReady, setStorageReady] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(PLANNER_STORAGE_KEY);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (
+          parsed &&
+          typeof parsed === 'object' &&
+          'config' in parsed &&
+          'selected' in parsed &&
+          'draft' in parsed
+        ) {
+          const saved = parsed as SavedPlannerState;
+          // Read browser-only state after hydration to keep server and client markup aligned.
+          // eslint-disable-next-line react-hooks/set-state-in-effect
+          setConfig(saved.config);
+          setSelected(saved.selected);
+          setDraft(saved.draft);
+        } else if (
+          parsed &&
+          typeof parsed === 'object' &&
+          'subjects' in parsed &&
+          'schedule' in parsed
+        ) {
+          const savedConfig = parsed as PlannerConfig;
+          const id = Object.keys(savedConfig.subjects)[0] ?? '';
+          setConfig(savedConfig);
+          setSelected(id);
+          if (id) setDraft(toDraft(id, savedConfig.subjects[id]));
+        }
+      }
+    } catch {
+      setError('خواندن پیکربندی ذخیره‌شده امکان‌پذیر نبود.');
+    } finally {
+      setStorageReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady) return;
+
+    try {
+      const saved: SavedPlannerState = { config, selected, draft };
+      localStorage.setItem(PLANNER_STORAGE_KEY, JSON.stringify(saved));
+    } catch {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setError('ذخیرهٔ خودکار پیکربندی در این مرورگر انجام نشد.');
+    }
+  }, [config, selected, draft, storageReady]);
 
   function countTestsInRange(range: string, step: string | number) {
     const match = range.match(/^\s*(-?\d+)\s*-\s*(-?\d+)\s*$/);
@@ -165,6 +222,7 @@ export default function PlannerPage() {
       }
 
       if (incoming) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setReturnedOutput(incoming);
         setError('');
         setNotice('خروجی فعلی از نمایشگر مطالعه به استودیو برگشت داده شد.');
@@ -184,6 +242,28 @@ export default function PlannerPage() {
   function updateSubjectDraft(id: string) {
     setSelected(id);
     setDraft(toDraft(id, config.subjects[id]));
+  }
+
+  function updateSubjectRanges(ranges: RangeDraft[]) {
+    const nextDraft = { ...draft, ranges };
+    setDraft(nextDraft);
+
+    const currentSubject = config.subjects[selected];
+    if (!currentSubject) return;
+
+    setConfigAndResetOutput({
+      ...config,
+      subjects: {
+        ...config.subjects,
+        [selected]: {
+          ...currentSubject,
+          ranges: ranges.map((item) => ({
+            range: item.range.trim(),
+            step: Number(item.step),
+          })),
+        },
+      },
+    });
   }
 
   function saveSubject() {
@@ -371,41 +451,6 @@ export default function PlannerPage() {
     URL.revokeObjectURL(url);
   }
 
-  function saveLocal() {
-    try {
-      localStorage.setItem(
-        'study-planner-config',
-        JSON.stringify(config, null, 2),
-      );
-      setError('');
-      setNotice('پیکربندی در این مرورگر ذخیره شد.');
-    } catch {
-      setError('ذخیرهٔ پیکربندی در این مرورگر انجام نشد.');
-    }
-  }
-
-  function loadLocal() {
-    try {
-      const raw = localStorage.getItem('study-planner-config');
-      if (!raw) {
-        setError('هیچ پیکربندی ذخیره‌شده‌ای در این مرورگر پیدا نشد.');
-        return;
-      }
-
-      const parsed = JSON.parse(raw) as PlannerConfig;
-      setConfigAndResetOutput(parsed);
-      const id = Object.keys(parsed.subjects)[0];
-      if (id) {
-        setSelected(id);
-        setDraft(toDraft(id, parsed.subjects[id]));
-      }
-      setNotice('پیکربندی ذخیره‌شده بارگذاری شد.');
-      setError('');
-    } catch {
-      setError('خواندن پیکربندی ذخیره‌شده امکان‌پذیر نبود.');
-    }
-  }
-
   function importConfig(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -515,13 +560,9 @@ export default function PlannerPage() {
     </LivelyButton>
    </Link>
 
-  <button onClick={saveLocal} className="btn-secondary w-full sm:w-auto text-bold">
-    <Save size={16} /> ذخیرهٔ پیکربندی
-  </button>
-
-  <button onClick={loadLocal} className="btn-secondary w-full sm:w-auto">
-    <RotateCcw size={16} /> بارگذاری ذخیره‌شده
-  </button>
+  <span className="flex items-center justify-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-400/10 px-3 py-2 text-sm text-emerald-200">
+    ذخیرهٔ خودکار فعال است
+  </span>
 
   <button
     onClick={() => importRef.current?.click()}
@@ -700,10 +741,10 @@ export default function PlannerPage() {
                       <button
                         type="button"
                         onClick={() =>
-                          setDraft({
-                            ...draft,
-                            ranges: [...draft.ranges, { range: '', step: '1' }],
-                          })
+                          updateSubjectRanges([
+                            ...draft.ranges,
+                            { range: '', step: '1' },
+                          ])
                         }
                         className="btn-secondary"
                       >
@@ -731,14 +772,13 @@ export default function PlannerPage() {
                               <input
                                 value={range.range}
                                 onChange={(event) =>
-                                  setDraft({
-                                    ...draft,
-                                    ranges: draft.ranges.map((item, itemIndex) =>
+                                  updateSubjectRanges(
+                                    draft.ranges.map((item, itemIndex) =>
                                       itemIndex === index
                                         ? { ...item, range: event.target.value }
                                         : item
                                     ),
-                                  })
+                                  )
                                 }
                                 className="field-input"
                                 placeholder="1724-1800"
@@ -754,14 +794,13 @@ export default function PlannerPage() {
                                 step={1}
                                 value={range.step}
                                 onChange={(event) =>
-                                  setDraft({
-                                    ...draft,
-                                    ranges: draft.ranges.map((item, itemIndex) =>
+                                  updateSubjectRanges(
+                                    draft.ranges.map((item, itemIndex) =>
                                       itemIndex === index
                                         ? { ...item, step: event.target.value }
                                         : item
                                     ),
-                                  })
+                                  )
                                 }
                                 className="field-input"
                                 dir="ltr"
@@ -771,12 +810,11 @@ export default function PlannerPage() {
                             <button
                               type="button"
                               onClick={() =>
-                                setDraft({
-                                  ...draft,
-                                  ranges: draft.ranges.filter(
+                                updateSubjectRanges(
+                                  draft.ranges.filter(
                                     (_, itemIndex) => itemIndex !== index
                                   ),
-                                })
+                                )
                               }
                               disabled={draft.ranges.length === 1}
                               className="icon-button mb-0.5 disabled:cursor-not-allowed disabled:opacity-30"
@@ -797,7 +835,7 @@ export default function PlannerPage() {
                   </div>
 
                   <button onClick={saveSubject} className="btn-primary mt-4">
-                    <Save size={16} /> اعمال تغییرات درس
+                    <Save size={16} /> اعمال شناسه و نام درس
                   </button>
                 </div>
               ) : (
