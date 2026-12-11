@@ -1071,27 +1071,24 @@ export default function Page() {
   };
 
   return (
-    <main
+    <div
       dir="rtl"
-      className="
-        min-h-dvh
-        bg-[#08090c]
-        px-3 pb-4
-        text-slate-100
-        sm:px-4
-        lg:px-5 lg:pb-5
-      "
+      className="app-page px-3 pb-6 sm:px-4 lg:px-6"
     >
-      <div className="mx-auto flex-col w-full items-center justify-center max-w-[1900px]">
+      <div className="mx-auto w-full max-w-[1900px] pt-5">
         {/* Header */}
-        <header className="mb-4 px-1 lg:mb-3">
+        <header className="page-intro mb-4 px-1 pb-3 lg:mb-3">
           <div className="flex items-end justify-between">
             <div>
-              <h1 className="mt-0.5 text-xl font-vazirmatn font-black tracking-tight text-white lg:text-2xl">
+              <p className="page-eyebrow">برنامهٔ روزانه</p>
+              <h1 className="page-title text-xl lg:text-2xl">
                 {days.length
                   ? `برنامه ${days.length} روزه`
                   : "برنامه تست"}
               </h1>
+              <p className="mt-1 text-xs leading-5 text-slate-400 sm:text-sm">
+                برنامه‌ات را بارگذاری کن، روزانه پیش برو و پیشرفتت را ثبت کن.
+              </p>
             </div>
 
             {days.length > 0 && (
@@ -1293,15 +1290,22 @@ export default function Page() {
 
         {/* Empty state */}
         {days.length === 0 && !error && (
-          <div className={'flex-col-reverse justify-start items-start pr-8 w-[40%] text-white'}>
-            <div className="py-5 text-start font-vazirmatn font-bold text-10">
-              فایل برنامه را انتخاب کنید
-              یا از نو برنامه ریزی کنید
+          <section className="surface-card mx-auto mt-8 flex max-w-xl flex-col items-center p-6 text-center sm:p-8">
+            <div className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-teal-300/10 text-teal-200 ring-1 ring-teal-300/20">
+              <Upload size={22} />
             </div>
-            <div className={'flex justify-start items-center gap-2'}>
-              <Link className={"border-2 border-gray-500 rounded-xl bg-gray-900 w-30 h-10 font-vazirmatn font-bold text-10 flex justify-center items-center"} href={'/planner'}>برنامه ریز</Link>
+            <h2 className="text-lg font-bold text-slate-100">
+              برنامه‌ات را از کجا شروع می‌کنی؟
+            </h2>
+            <p className="mt-2 max-w-md text-sm leading-6 text-slate-400">
+              فایل خروجی برنامه‌ریز را بارگذاری کن، یا یک برنامهٔ تازه بساز و تست‌ها را روزانه پیگیری کن.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              <Link className="btn-primary" href="/planner">
+                ساخت برنامهٔ جدید
+              </Link>
             </div>
-          </div>
+          </section>
         )}
 
         {/* Footer */}
@@ -1399,6 +1403,6 @@ export default function Page() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

@@ -1,43 +1,42 @@
-
 'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, MotionConfig } from 'motion/react';
+import { BookOpen } from 'lucide-react';
 
 const navItems = [
   { href: '/', label: 'نمایشگر برنامه' },
   { href: '/planner', label: 'برنامه‌ریز' },
-  { href: '/analyze', label: 'روند مطالعه' },
-  { href: '/train', label: 'تمرین جدول تناوبی' },
-  { href: '/learn', label: 'حفظ جدول تناوبی' },
   { href: '/timer', label: 'تایمر' },
+  { href: '/analyze', label: 'روند مطالعه' },
+  { href: '/train', label: 'تمرین شیمی' },
+  { href: '/learn', label: 'نقشه عناصر' },
 ];
 
 export default function Header() {
   const pathname = usePathname();
 
   return (
-    <MotionConfig reducedMotion="user">
-      <header
-        className="
-          fixed inset-x-0 bottom-0 z-50 w-full
-          px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]
-          sm:sticky sm:top-3 sm:bottom-auto
-          sm:px-6 sm:pb-0
-        "
-      >
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#08111f]/90 shadow-lg shadow-black/10 backdrop-blur-xl">
+      <div className="mx-auto flex w-full max-w-[80rem] flex-col gap-2 px-3 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+        <Link
+          href="/"
+          className="flex shrink-0 items-center gap-2.5 self-start rounded-lg py-1 text-slate-100 transition hover:text-white lg:self-auto"
+          aria-label="سامانه مطالعه، نمایشگر برنامه"
+        >
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-teal-400/10 text-teal-300 ring-1 ring-teal-300/20">
+            <BookOpen size={19} />
+          </span>
+          <span>
+            <span className="block text-sm font-bold leading-5">سامانهٔ مطالعه</span>
+            <span className="block text-[10px] leading-4 text-slate-400">ابزارهای یادگیری</span>
+          </span>
+        </Link>
+
         <nav
           dir="rtl"
           aria-label="ناوبری اصلی"
-          className="
-            mx-auto flex w-fit max-w-full flex-wrap
-            items-center justify-center gap-1 sm:gap-2
-            rounded-2xl border border-white/10
-            bg-background/80 p-2
-            shadow-lg shadow-black/10
-            backdrop-blur-xl backdrop-saturate-150
-          "
+          className="-mx-3 flex max-w-full items-center gap-1 overflow-x-auto px-3 pb-0.5 sm:mx-0 sm:px-0 lg:justify-end"
         >
           {navItems.map(({ href, label }) => {
             const active =
@@ -49,43 +48,18 @@ export default function Header() {
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
-                className={`
-                  relative isolate rounded-xl px-1.5 py-1.5
-                  text-sm font-medium whitespace-nowrap
-                  transition-colors duration-200 sm:px-4
-                  ${
-                    active
-                      ? 'text-primary'
-                      : 'text-muted-foreground hover:text-foreground'
-                  }
-                `}
+                className={`shrink-0 rounded-lg px-3 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                  active
+                    ? 'bg-teal-300/10 text-teal-200 ring-1 ring-teal-300/20'
+                    : 'text-slate-300 hover:bg-white/[.06] hover:text-white'
+                }`}
               >
-                {active && (
-                  <motion.span
-                    layoutId="active-nav-indicator"
-                    className="absolute inset-0 -z-10 rounded-xl
-                               bg-primary/10 ring-2 ring-primary/20"
-                    transition={{
-                      type: 'spring',
-                      stiffness: 380,
-                      damping: 30,
-                    }}
-                  />
-                )}
-
-                <motion.span
-                  className="relative block font-vazirmatn"
-                  whileHover={{ y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  transition={{ duration: 0.15 }}
-                >
-                  {label}
-                </motion.span>
+                {label}
               </Link>
             );
           })}
         </nav>
-      </header>
-    </MotionConfig>
+      </div>
+    </header>
   );
 }

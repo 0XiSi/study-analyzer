@@ -526,34 +526,34 @@ export default function PlannerPage() {
   );
 
   return (
-    <main
+    <div
   dir="rtl"
   lang="fa"
-  className="box-border min-h-[100dvh] w-full min-w-0 max-w-full overflow-x-hidden bg-[#080d18] font-vazirmatn text-slate-100"
+  className="app-page w-full min-w-0 max-w-full overflow-x-hidden"
 ><FirstVisitDialog/>
-  <div className="box-border mx-auto w-full min-w-0 max-w-[1500px] px-3 py-4 pb-28 sm:px-6 sm:py-6 sm:pb-28 lg:px-8">
-        <header className="mb-7 flex min-w-0 flex-col justify-between gap-4 border-b border-white/10 pb-6 md:flex-row md:items-center">
-          <div className="flex items-center gap-3 sm:gap-4">
+  <div className="page-container">
+        <header className="page-intro flex min-w-0 flex-col justify-between gap-4 md:flex-row md:items-center">
+          <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
   <div className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-blue-500/15 text-blue-300 ring-1 ring-blue-400/25 sm:h-12 sm:w-12">
     <WandSparkles size={22} />
   </div>
 
   <div className="min-w-0">
-    <p className="text-xs font-semibold tracking-wide text-blue-300">
+    <p className="page-eyebrow">
       سامانهٔ مطالعه
     </p>
 
-    <h1 className="mt-1 text-xl font-bold tracking-tight sm:text-3xl">
+    <h1 className="page-title md:whitespace-nowrap">
       برنامه‌ریز کنکور
     </h1>
 
-    <p className="mt-1 text-xs leading-6 text-slate-400 sm:text-sm">
+    <p className="page-description">
       نوشتن برنامه مطالعه در کمترین زمان بطور بهینه{' '}
     </p>
   </div>
 </div>
 
-          <div className="grid w-full min-w-0 grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
+          <div className="grid w-full min-w-0 grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap md:w-auto md:shrink-0">
    <Link href={"https://www.aparat.com/v/nuc77z5"} target="_blank">
      <LivelyButton>
       آموزش استفاده
@@ -1073,134 +1073,7 @@ export default function PlannerPage() {
         </footer>
       </div>
 
-      <style jsx global>{`
-        main, main *, main *::before, main *::after {
-          box-sizing: border-box;
-        }
-
-        main > div {
-          width: 100%;
-          min-width: 0;
-          max-width: 100%;
-        }
-
-        .field-label {
-          display: block;
-          margin-bottom: 7px;
-          color: #94a3b8;
-          font-size: 12px;
-          font-weight: 600;
-          letter-spacing: 0.02em;
-        }
-
-        .field-input {
-          box-sizing: border-box;
-          width: 100%;
-          min-width: 0;
-          max-width: 100%;
-          border: 1px solid rgba(148, 163, 184, 0.18);
-          border-radius: 10px;
-          background: #080d18;
-          padding: 10px 12px;
-          color: #e2e8f0;
-          font-size: 13px;
-          font-family: inherit;
-          outline: none;
-          transition: border-color 0.15s, box-shadow 0.15s;
-        }
-
-        .field-input:focus {
-          border-color: rgba(96, 165, 250, 0.7);
-          box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
-        }
-
-        .field-input option {
-          background: #0b1220;
-        }
-
-        .field-label,
-        .btn-primary,
-        .btn-secondary,
-        .icon-button {
-          font-family: inherit;
-        }
-
-        .btn-primary,
-        .btn-secondary,
-        .icon-button {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          border-radius: 10px;
-          font-size: 12px;
-          font-weight: 600;
-          transition: all 0.15s;
-        }
-
-        .btn-primary {
-          border: 1px solid rgba(96, 165, 250, 0.35);
-          background: #2563eb;
-          padding: 10px 13px;
-          color: white;
-        }
-
-        .btn-primary:hover {
-          background: #1d4ed8;
-        }
-
-        .btn-primary:disabled {
-          cursor: not-allowed;
-          opacity: 0.4;
-        }
-
-        .btn-secondary {
-          border: 1px solid rgba(148, 163, 184, 0.18);
-          background: rgba(255, 255, 255, 0.035);
-          padding: 9px 11px;
-          color: #cbd5e1;
-        }
-
-        .btn-secondary:hover {
-          border-color: rgba(148, 163, 184, 0.35);
-          background: rgba(255, 255, 255, 0.07);
-        }
-
-        .icon-button {
-          padding: 8px;
-          color: #94a3b8;
-        }
-
-        .icon-button:hover {
-          background: rgba(255, 255, 255, 0.07);
-          color: #fda4af;
-        }
-
-        .btn-primary,
-        .btn-secondary {
-          min-width: 0;
-          max-width: 100%;
-          white-space: normal;
-          text-align: center;
-          line-height: 1.5;
-          overflow-wrap: anywhere;
-        }
-
-        .btn-primary svg,
-        .btn-secondary svg,
-        .icon-button svg {
-          flex-shrink: 0;
-        }
-
-        @media (max-width: 420px) {
-          .btn-primary,
-          .btn-secondary {
-            min-height: 42px;
-            padding: 9px 10px;
-          }
-        }
-      `}</style>
-    </main>
+    </div>
   );
 }
 

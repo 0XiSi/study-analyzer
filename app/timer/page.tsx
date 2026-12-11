@@ -11,7 +11,6 @@ import {
   Play,
   RotateCcw,
   Settings2,
-  Sparkles,
   Square,
   Timer,
   Volume2,
@@ -441,14 +440,23 @@ export default function FocusTimerPage() {
   const rangeIsValid = Boolean(fromDate && toDate && fromDate <= toDate);
 
   return (
-    <div dir="rtl" lang="fa" className="font-vazirmatn min-h-screen overflow-x-hidden bg-[#080b12] text-slate-100 selection:bg-violet-400/30">
+    <div dir="rtl" lang="fa" className="app-page overflow-x-hidden selection:bg-teal-400/30">
       <div className="pointer-events-none fixed inset-0 -z-0 overflow-hidden" aria-hidden="true">
         <div className="absolute -right-28 -top-28 h-80 w-80 rounded-full bg-violet-600/10 blur-3xl" />
         <div className="absolute -left-32 top-[35rem] h-96 w-96 rounded-full bg-sky-500/[0.07] blur-3xl" />
       </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-3 py-3 sm:px-6 sm:py-8 lg:px-8">
-        <main className="space-y-5 sm:space-y-6">
+      <div className="page-container relative">
+        <header className="page-intro">
+          <p className="page-eyebrow">فضای شخصی تمرکز</p>
+          <h1 className="page-title">
+            تایمر مطالعه؛ با ریتم خودت
+          </h1>
+          <p className="page-description">
+            پومودورو، کرنومتر، صدای تیک و گزارش روند مطالعه؛ همه‌چیز روی همین دستگاه ذخیره می‌شود.
+          </p>
+        </header>
+        <div className="space-y-5 sm:space-y-6">
           <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.25fr)_minmax(300px,0.75fr)] lg:gap-5">
             {/* Main timer */}
             <section className="min-w-0 rounded-3xl border border-white/[0.09] bg-[#111622]/95 p-4 shadow-2xl shadow-black/20 sm:p-6 md:p-8">
@@ -835,27 +843,10 @@ export default function FocusTimerPage() {
               </>
             )}
           </section>
-          <header className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-end sm:justify-between">
-          <div className="min-w-0">
-            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-violet-300/15 bg-violet-300/[0.07] px-3 py-1.5 text-xs text-violet-200">
-              <Sparkles size={14} />
-              فضای شخصی تمرکز
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl md:text-4xl">
-              تایمر مطالعه
-              <span className="text-violet-300">؛</span> با ریتم خودت
-            </h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400 sm:text-base">
-              پومودورو، کرنومتر، صدای تیک و گزارش روند مطالعه؛ همه‌چیز روی همین دستگاه ذخیره می‌شود.
-            </p>
-          </div>
-
-        </header>
-
           <footer className="pb-3 pt-1 text-center text-[11px] leading-5 text-slate-600">
             داده‌ها روی همین مرورگر ذخیره می‌شوند؛ پاک‌کردن داده‌های سایت یا استفاده از مرورگر دیگر می‌تواند تاریخچه را حذف کند.
           </footer>
-        </main>
+        </div>
       </div>
     </div>
   );

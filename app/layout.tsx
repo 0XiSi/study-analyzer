@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 import localFont from 'next/font/local';
 import Header from '@/components/Header';
-import { Analytics } from "@vercel/analytics/next"
+import { Analytics } from '@vercel/analytics/next';
 
 const vazirmatn = localFont({
   src: [
@@ -38,7 +38,7 @@ const vazirmatn = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'My Konkur Saver',
+  title: 'سامانهٔ مطالعه',
   description: 'ابزارهای برنامه‌ریزی و تحلیل مطالعه برای کنکور',
 };
 
@@ -56,7 +56,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-vazirmatn">
         <Header />
 
-        <main className="w-full flex-1 pb-24 sm:pb-0">
+        <main className="w-full flex-1">
           {children}
         </main>
         <Analytics />

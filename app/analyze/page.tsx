@@ -12,7 +12,6 @@ import { parseCSV } from "@/app/lib/parser";
 import { calculateStats } from "@/app/lib/statistics";
 
 import type { Session } from "@/app/lib/types";
-import Link from "next/link";
 
 export default function Home() {
   const [sessions, setSessions] = useState<Session[]>([]);
@@ -49,15 +48,22 @@ export default function Home() {
   }
 
   return (
-    <main
+    <div
       dir="rtl"
-      className="min-h-screen bg-slate-950 text-slate-100 font-vazirmatn"
+      className="app-page"
     >
-      <div className="mx-auto max-w-7xl px-4 py-8">
+      <div className="page-container">
+        <header className="page-intro">
+          <p className="page-eyebrow">تحلیل و پیگیری</p>
+          <h1 className="page-title">گزارش روند مطالعه</h1>
+          <p className="page-description">
+            فایل ثبت مطالعه‌ات را بارگذاری کن تا زمان، تداوم و روند درس‌ها را بررسی کنی.
+          </p>
+        </header>
         {sessions.length === 0 ? (
-        <section>
+          <section className="surface-card p-4 sm:p-6">
             <FileUploader onFile={handleFile} />
-        </section>
+          </section>
         ) : (
           <>
             <TagFilter
@@ -82,6 +88,6 @@ export default function Home() {
           </>
         )}
       </div>
-    </main>
+    </div>
   );
 }

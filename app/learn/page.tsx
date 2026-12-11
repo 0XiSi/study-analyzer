@@ -72,26 +72,26 @@ export default function Page() {
   const [showNumbers, setShowNumbers] = useState(true);
 
   return (
-    <main
+    <div
       dir="rtl"
-      className="min-h-screen bg-[#09090b] text-zinc-100 font-vazirmatn"
+      className="app-page"
     >
-      <div className="mx-auto max-w-6xl px-3 py-5 sm:px-5">
+      <div className="page-container">
 
         {/* Header */}
-        <header className="mb-5">
+        <header className="page-intro mb-5">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-indigo-400">
+              <div className="page-eyebrow inline-flex items-center gap-2">
                 <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
                 شیمی • عناصر ۱ تا ۳۶
               </div>
 
-              <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+              <h1 className="page-title">
                 نقشه‌ی عناصر
               </h1>
 
-              <p className="mt-1 text-xs text-zinc-500 sm:text-sm">
+              <p className="page-description">
                 دوره‌ها را به صورت یک زنجیره در ذهن بساز.
               </p>
             </div>
@@ -203,6 +203,6 @@ export default function Page() {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

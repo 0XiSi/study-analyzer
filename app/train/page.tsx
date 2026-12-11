@@ -84,23 +84,26 @@ export default function Page() {
   }
 
   return (
-    <main
+    <div
       dir="rtl"
-      className="min-h-screen bg-[#09090b] text-zinc-100 font-vazirmatn"
+      className="app-page"
     >
-      <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-3 py-5 sm:px-5">
+      <div className="page-container mx-auto flex max-w-3xl flex-col">
 
         {/* Header */}
-        <header className="mb-5">
+        <header className="page-intro mb-5">
           <div className="flex items-center justify-between">
             <div>
-              <div className="mb-1 text-xs font-bold text-indigo-400">
+              <div className="page-eyebrow">
                 شیمی • بازیابی فعال
               </div>
 
-              <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
+              <h1 className="page-title">
                 زنجیره‌ی ۱ تا ۳۶
               </h1>
+              <p className="page-description">
+                قبل از دیدن پاسخ، آن را به خاطر بیاور و سپس نتیجه را ثبت کن.
+              </p>
             </div>
 
             <div className="rounded-2xl border border-zinc-800 bg-zinc-950 px-4 py-2.5 text-center">
@@ -345,6 +348,6 @@ export default function Page() {
           </strong>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
