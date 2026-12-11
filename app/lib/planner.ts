@@ -1,6 +1,7 @@
 export type SubjectRangeConfig = {
   range: string;
   step: number;
+  note?: string;
 };
 export type SubjectConfig = {
   name: string;
@@ -29,6 +30,7 @@ function uniqueSorted(values: number[]): number[] {
 type SubjectTestData = {
   tests: number[];
   stepByTest: Map<number, number>;
+  noteByTest: Map<number, string>;
   defaultStep: number;
 };
 
@@ -49,11 +51,12 @@ function buildSubjectTestData(subject: SubjectConfig): SubjectTestData {
     return {
       tests,
       stepByTest: new Map(tests.map((test) => [test, defaultStep])),
+      noteByTest: new Map(),
       defaultStep,
     };
   }
 
-  let configuredRanges: { range: string; step: number }[];
+  let configuredRanges: { range: string; step: number; note?: string }[];
   if (Array.isArray(subject.ranges)) {
     if (!subject.ranges.length) {
       throw new Error("Subject 'ranges' must be a non-empty list of ranges.");
@@ -62,7 +65,11 @@ function buildSubjectTestData(subject: SubjectConfig): SubjectTestData {
       if (!item || typeof item.range !== 'string') {
         throw new Error("Every subject range must contain a string 'range'.");
       }
-      return { range: item.range, step: validateStep(item.step) };
+      return {
+        range: item.range,
+        step: validateStep(item.step),
+        note: typeof item.note === 'string' ? item.note : undefined,
+      };
     });
   } else if ('range' in subject) {
     const ranges = typeof subject.range === 'string' ? [subject.range] : subject.range;
@@ -79,13 +86,18 @@ function buildSubjectTestData(subject: SubjectConfig): SubjectTestData {
   }
 
   const stepByTest = new Map<number, number>();
+  const noteByTest = new Map<number, string>();
   for (const configured of configuredRanges) {
     let [start, end] = parseRange(configured.range);
     if (start > end) [start, end] = [end, start];
     for (let value = start; value <= end; value += configured.step) {
       // If ranges overlap, count each test once and use the first range's step
       // when formatting its sequence in output.txt.
-      if (!stepByTest.has(value)) stepByTest.set(value, configured.step);
+      if (!stepByTest.has(value)) {
+        stepByTest.set(value, configured.step);
+        const note = configured.note?.replace(/\s+/g, ' ').replace(/[〔〕]/g, ' ').trim();
+        if (note) noteByTest.set(value, note);
+      }
     }
   }
 
@@ -93,6 +105,7 @@ function buildSubjectTestData(subject: SubjectConfig): SubjectTestData {
   return {
     tests: uniqueSorted([...stepByTest.keys()]),
     stepByTest,
+    noteByTest,
     defaultStep,
   };
 }
@@ -176,36 +189,46 @@ function optimizeChoiceGroup(baseDailyTotals: number[], chunksBySubject: Record<
 function formatChunk(
   chunk: number[],
   stepByTest: Map<number, number>,
+  noteByTest: Map<number, string>,
   defaultStep: number,
 ): string {
   if (!chunk.length) throw new Error('Chunk cannot be empty.');
 
-  const formatSegment = (start: number, end: number, step: number) => {
-    if (start === end) return String(start);
-    return step === 1
+  const formatSegment = (start: number, end: number, step: number, note?: string) => {
+    const range = start === end
+      ? String(start)
+      : step === 1
       ? `${start}–${end}`
       : `${start}–${end} with jump ${step}`;
+    return note ? `${range} 〔یادداشت: ${note}〕` : range;
   };
 
   const segments: string[] = [];
   let start = chunk[0];
   let previous = chunk[0];
   let currentStep = stepByTest.get(chunk[0]) ?? defaultStep;
+  let currentNote = noteByTest.get(chunk[0]);
 
   for (const value of chunk.slice(1)) {
     const valueStep = stepByTest.get(value) ?? defaultStep;
-    if (valueStep === currentStep && value === previous + currentStep) {
+    const valueNote = noteByTest.get(value);
+    if (
+      valueStep === currentStep &&
+      valueNote === currentNote &&
+      value === previous + currentStep
+    ) {
       previous = value;
       continue;
     }
 
-    segments.push(formatSegment(start, previous, currentStep));
+    segments.push(formatSegment(start, previous, currentStep, currentNote));
     start = value;
     previous = value;
     currentStep = valueStep;
+    currentNote = valueNote;
   }
 
-  segments.push(formatSegment(start, previous, currentStep));
+  segments.push(formatSegment(start, previous, currentStep, currentNote));
   return `${segments.join(', ')} [${chunk.length}]`;
 }
 
@@ -250,11 +273,13 @@ export function generatePlan(config: PlannerConfig): string {
   const testsBySubject: Record<string, number[]> = {};
   const stepBySubject: Record<string, number> = {};
   const testStepsBySubject: Record<string, Map<number, number>> = {};
+  const testNotesBySubject: Record<string, Map<number, string>> = {};
   for (const [id, subject] of Object.entries(subjects)) {
     const data = buildSubjectTestData(subject);
     testsBySubject[id] = data.tests;
     stepBySubject[id] = data.defaultStep;
     testStepsBySubject[id] = data.stepByTest;
+    testNotesBySubject[id] = data.noteByTest;
   }
   const normalChunks: Record<string, Chunk[]> = {};
   for (const item of schedule) if ('subject' in item) normalChunks[item.subject] = splitEvenly(testsBySubject[item.subject], days);
@@ -283,12 +308,12 @@ export function generatePlan(config: PlannerConfig): string {
       if ('subject' in item) {
         const id = item.subject;
         if (!(id in result[day])) continue;
-        parts.push(`${subjects[id].name}: ${formatChunk(result[day][id], testStepsBySubject[id], stepBySubject[id])}`);
+        parts.push(`${subjects[id].name}: ${formatChunk(result[day][id], testStepsBySubject[id], testNotesBySubject[id], stepBySubject[id])}`);
       } else {
         for (const rawId of item.one_of) {
           const id = String(rawId);
           if (!(id in result[day])) continue;
-          parts.push(`${subjects[id].name}: ${formatChunk(result[day][id], testStepsBySubject[id], stepBySubject[id])}`);
+          parts.push(`${subjects[id].name}: ${formatChunk(result[day][id], testStepsBySubject[id], testNotesBySubject[id], stepBySubject[id])}`);
           break;
         }
       }

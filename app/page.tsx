@@ -24,6 +24,7 @@ type Range = {
   from: number;
   to: number;
   step?: number;
+  note?: string;
 };
 
 type Part = {
@@ -162,6 +163,27 @@ function parseRange(rangeText: string): Range | null {
   };
 }
 
+function splitScheduleRanges(value: string): string[] {
+  const ranges: string[] = [];
+  let start = 0;
+  let inNote = false;
+
+  for (let index = 0; index < value.length; index++) {
+    if (value.startsWith('〔یادداشت:', index)) {
+      inNote = true;
+      index += '〔یادداشت:'.length - 1;
+    } else if (value[index] === '〕') {
+      inNote = false;
+    } else if (value[index] === ',' && !inNote) {
+      ranges.push(value.slice(start, index).trim());
+      start = index + 1;
+    }
+  }
+
+  ranges.push(value.slice(start).trim());
+  return ranges.filter(Boolean);
+}
+
 /*
 |--------------------------------------------------------------------------
 | Parse output.txt
@@ -198,9 +220,13 @@ function parseSchedule(text: string): Day[] {
       if (!match) continue;
 
       const [, subject, rangesText, count] = match;
-      const ranges = rangesText
-        .split(',')
-        .map((range) => parseRange(range))
+      const ranges = splitScheduleRanges(rangesText)
+        .map((segment) => {
+          const noteMatch = segment.match(/^(.*?)\s+〔یادداشت:\s*(.*?)〕$/);
+          const range = parseRange(noteMatch?.[1] ?? segment);
+          if (!range) return null;
+          return noteMatch ? { ...range, note: noteMatch[2] } : range;
+        })
         .filter((range): range is Range => range !== null);
 
       if (ranges.length === 0) continue;
@@ -336,8 +362,9 @@ function PartCard({
             {part.ranges.map((range, index) => (
               <div
                 key={`${range.from}-${range.to}-${index}`}
-                className="flex items-center gap-1.5 whitespace-nowrap"
+                className="flex flex-col items-start gap-0.5"
               >
+                <div className="flex items-center gap-1.5 whitespace-nowrap">
                 {index > 0 && (
                   <span className="h-1 w-1 rounded-full bg-slate-600" />
                 )}
@@ -356,6 +383,17 @@ function PartCard({
                 {range.step !== undefined && range.step > 1 && (
                   <span className={`text-[11px] ${done ? "text-slate-700" : "text-slate-500"}`}>
                     گام {range.step}
+                  </span>
+                )}
+                </div>
+                {range.note && (
+                  <span
+                    className={`max-w-full text-right text-[9px] leading-4 ${
+                      done ? 'text-slate-600' : 'text-teal-200/80'
+                    }`}
+                    title={range.note}
+                  >
+                    {range.note}
                   </span>
                 )}
               </div>

@@ -20,7 +20,9 @@ import {
   CalendarDays,
   FileText,
   Send,
+  GripVertical,
 } from 'lucide-react';
+import { Reorder, useDragControls } from 'motion/react';
 import {
   generatePlan,
   type PlannerConfig,
@@ -51,7 +53,11 @@ const starter: PlannerConfig = {
   ],
 };
 
-type RangeDraft = { range: string; step: string };
+type RangeDraft = { id: string; range: string; step: string; note: string };
+
+let rangeDraftId = 0;
+const createRangeDraftId = () =>
+  `range-${Date.now()}-${++rangeDraftId}`;
 
 type SubjectDraft = {
   id: string;
@@ -61,9 +67,11 @@ type SubjectDraft = {
 
 const toDraft = (id: string, subject: SubjectConfig): SubjectDraft => {
   const ranges: RangeDraft[] = Array.isArray(subject.ranges)
-    ? subject.ranges.map((item) => ({
+    ? subject.ranges.map((item, index) => ({
+      id: `range-${encodeURIComponent(id)}-${index}`,
         range: item.range,
         step: String(item.step ?? 1),
+      note: item.note ?? '',
       }))
     : (Array.isArray(subject.range)
         ? subject.range
@@ -72,15 +80,19 @@ const toDraft = (id: string, subject: SubjectConfig): SubjectDraft => {
           : subject.start !== undefined && subject.end !== undefined
             ? [`${subject.start}-${subject.end}`]
             : [''])
-      .map((range) => ({
+      .map((range, index) => ({
+        id: `range-${encodeURIComponent(id)}-${index}`,
         range,
         step: String(subject.step ?? 1),
+        note: '',
       }));
 
   return {
     id,
     name: subject.name,
-    ranges: ranges.length ? ranges : [{ range: '', step: String(subject.step ?? 1) }],
+    ranges: ranges.length
+      ? ranges
+      : [{ id: `range-${encodeURIComponent(id)}-0`, range: '', step: String(subject.step ?? 1), note: '' }],
   };
 };
 
@@ -133,7 +145,17 @@ export default function PlannerPage() {
           // eslint-disable-next-line react-hooks/set-state-in-effect
           setConfig(saved.config);
           setSelected(saved.selected);
-          setDraft(saved.draft);
+          setDraft({
+            ...saved.draft,
+            ranges: saved.draft.ranges.map((range, index) => ({
+              ...range,
+              id:
+                typeof range.id === 'string'
+                  ? range.id
+                  : `range-${encodeURIComponent(saved.draft.id)}-${index}`,
+              note: typeof range.note === 'string' ? range.note : '',
+            })),
+          });
         } else if (
           parsed &&
           typeof parsed === 'object' &&
@@ -244,6 +266,24 @@ export default function PlannerPage() {
     setDraft(toDraft(id, config.subjects[id]));
   }
 
+  function reorderSubjects(nextIds: string[]) {
+    const subjects = Object.fromEntries(
+      nextIds.map((id) => [id, config.subjects[id]]),
+    );
+    setConfigAndResetOutput({ ...config, subjects });
+  }
+
+  function moveSubjectWithKeyboard(id: string, direction: -1 | 1) {
+    const ids = Object.keys(config.subjects);
+    const index = ids.indexOf(id);
+    const nextIndex = index + direction;
+    if (index < 0 || nextIndex < 0 || nextIndex >= ids.length) return;
+
+    [ids[index], ids[nextIndex]] = [ids[nextIndex], ids[index]];
+    reorderSubjects(ids);
+    setNotice(`${config.subjects[id].name} جابه‌جا شد.`);
+  }
+
   function updateSubjectRanges(ranges: RangeDraft[]) {
     const nextDraft = { ...draft, ranges };
     setDraft(nextDraft);
@@ -260,10 +300,20 @@ export default function PlannerPage() {
           ranges: ranges.map((item) => ({
             range: item.range.trim(),
             step: Number(item.step),
+            note: item.note.trim(),
           })),
         },
       },
     });
+  }
+
+  function moveRange(index: number, direction: -1 | 1) {
+    const nextIndex = index + direction;
+    if (nextIndex < 0 || nextIndex >= draft.ranges.length) return;
+
+    const ranges = [...draft.ranges];
+    [ranges[index], ranges[nextIndex]] = [ranges[nextIndex], ranges[index]];
+    updateSubjectRanges(ranges);
   }
 
   function saveSubject() {
@@ -277,6 +327,7 @@ export default function PlannerPage() {
     const ranges = draft.ranges.map((item) => ({
       range: item.range.trim(),
       step: Number(item.step),
+      note: item.note.trim(),
     }));
 
     if (!ranges.length || ranges.some((item) => !item.range)) {
@@ -379,7 +430,11 @@ export default function PlannerPage() {
       updateSubjectDraft(nextId);
     } else {
       setSelected('');
-      setDraft({ id: '', name: '', ranges: [{ range: '', step: '1' }] });
+      setDraft({
+        id: '',
+        name: '',
+        ranges: [{ id: createRangeDraftId(), range: '', step: '1', note: '' }],
+      });
     }
 
     setError('');
@@ -664,23 +719,70 @@ export default function PlannerPage() {
 
             <Panel
               title="درس‌ها"
-              subtitle="برای ویرایش بازه‌ها و گام تست، یک درس را انتخاب کنید."
+              subtitle="برای ویرایش یک درس را انتخاب کنید؛ با کشیدن کارت‌ها یا کلیدهای جهت، ترتیبشان را عوض کنید."
             >
-              <div className="mb-4 flex flex-wrap gap-2">
-                {Object.entries(config.subjects).map(([id, subject]) => (
-                  <button
+              <Reorder.Group
+                as="div"
+                axis="x"
+                values={Object.keys(config.subjects)}
+                onReorder={reorderSubjects}
+                role="list"
+                aria-label="درس‌ها؛ برای جابه‌جایی با کلیدهای جهت از صفحه‌کلید استفاده کنید"
+                className="mb-4 flex flex-nowrap gap-2 overflow-x-auto px-1 py-2"
+              >
+                {Object.entries(config.subjects).map(([id, subject], index) => (
+                  <Reorder.Item
+                    as="div"
                     key={id}
-                    onClick={() => updateSubjectDraft(id)}
-                    className={`rounded-xl border px-3 py-2 text-sm transition ${
-                      selected === id
-                        ? 'border-blue-400/50 bg-blue-500/15 text-blue-200'
-                        : 'border-white/10 bg-white/[.025] text-slate-300 hover:bg-white/[.06]'
-                    }`}
+                    value={id}
+                    role="listitem"
+                    whileDrag={{
+                      scale: 1.06,
+                      y: -4,
+                      zIndex: 10,
+                      boxShadow: '0 16px 30px rgba(0,0,0,.4)',
+                    }}
+                    transition={{
+                      type: 'spring',
+                      stiffness: 420,
+                      damping: 30,
+                    }}
+                    className="touch-pan-y"
                   >
-                    {subject.name}
-                  </button>
+                    <button
+                      type="button"
+                      onClick={() => updateSubjectDraft(id)}
+                      onKeyDown={(event) => {
+                        if (event.key === 'ArrowLeft') {
+                          event.preventDefault();
+                          moveSubjectWithKeyboard(id, 1);
+                        } else if (event.key === 'ArrowRight') {
+                          event.preventDefault();
+                          moveSubjectWithKeyboard(id, -1);
+                        }
+                      }}
+                      aria-label={`${subject.name}، درس ${index + 1} از ${Object.keys(config.subjects).length}. برای جابه‌جایی از کلیدهای جهت چپ و راست استفاده کنید.`}
+                      aria-pressed={selected === id}
+                      aria-keyshortcuts="ArrowLeft ArrowRight"
+                      title="برای جابه‌جایی بکشید؛ با کلیدهای جهت هم کار می‌کند"
+                      className={`group flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-2 text-sm transition-[background-color,border-color,color,transform] duration-150 active:scale-[.97] ${
+                        selected === id
+                          ? 'border-teal-300/50 bg-teal-300/15 text-teal-100 shadow-[0_0_0_1px_rgba(67,213,195,.08)]'
+                          : 'border-white/10 bg-white/[.035] text-slate-300 hover:border-teal-300/30 hover:bg-teal-300/[.07] hover:text-white'
+                      }`}
+                    >
+                      <GripVertical
+                        size={14}
+                        aria-hidden="true"
+                        className={`shrink-0 cursor-grab text-slate-500 transition-colors group-hover:text-teal-200 active:cursor-grabbing ${
+                          selected === id ? 'text-teal-200' : ''
+                        }`}
+                      />
+                      <span>{subject.name}</span>
+                    </button>
+                  </Reorder.Item>
                 ))}
-              </div>
+              </Reorder.Group>
 
               {selected && config.subjects[selected] ? (
                 <div className="box-border w-full min-w-0 max-w-full rounded-2xl border border-white/10 bg-[#0b1220] p-3 sm:p-5">
@@ -743,7 +845,12 @@ export default function PlannerPage() {
                         onClick={() =>
                           updateSubjectRanges([
                             ...draft.ranges,
-                            { range: '', step: '1' },
+                            {
+                              id: createRangeDraftId(),
+                              range: '',
+                              step: '1',
+                              note: '',
+                            },
                           ])
                         }
                         className="btn-secondary"
@@ -752,85 +859,41 @@ export default function PlannerPage() {
                       </button>
                     </div>
 
-                    <div className="space-y-2">
-                      {draft.ranges.map((range, index) => {
-                        const testCount = countTestsInRange(range.range, range.step);
-
-                        return (
-                          <div
-                            key={index}
-                            className="grid min-w-0 items-end gap-3 rounded-xl border border-white/10 bg-white/[.02] p-3 min-[420px]:grid-cols-[minmax(0,1fr)_92px_auto] sm:grid-cols-[minmax(0,1fr)_112px_auto]"
-                          >
-                            <div className="min-w-0">
-                              <label className="field-label">
-                                بازهٔ {index + 1}
-                                <span className="mr-1.5 text-blue-300">
-                                  ({testCount} تست)
-                                </span>
-                              </label>
-
-                              <input
-                                value={range.range}
-                                onChange={(event) =>
-                                  updateSubjectRanges(
-                                    draft.ranges.map((item, itemIndex) =>
-                                      itemIndex === index
-                                        ? { ...item, range: event.target.value }
-                                        : item
-                                    ),
-                                  )
-                                }
-                                className="field-input"
-                                placeholder="1724-1800"
-                                dir="ltr"
-                              />
-                            </div>
-
-                            <div>
-                              <label className="field-label">گام این بازه</label>
-                              <input
-                                type="number"
-                                min={1}
-                                step={1}
-                                value={range.step}
-                                onChange={(event) =>
-                                  updateSubjectRanges(
-                                    draft.ranges.map((item, itemIndex) =>
-                                      itemIndex === index
-                                        ? { ...item, step: event.target.value }
-                                        : item
-                                    ),
-                                  )
-                                }
-                                className="field-input"
-                                dir="ltr"
-                              />
-                            </div>
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateSubjectRanges(
-                                  draft.ranges.filter(
-                                    (_, itemIndex) => itemIndex !== index
-                                  ),
-                                )
-                              }
-                              disabled={draft.ranges.length === 1}
-                              className="icon-button mb-0.5 disabled:cursor-not-allowed disabled:opacity-30"
-                              aria-label={`حذف بازهٔ ${index + 1}`}
-                              title="حذف این بازه"
-                            >
-                              <Trash2 size={16} />
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
+                    <Reorder.Group
+                      as="div"
+                      axis="y"
+                      values={draft.ranges}
+                      onReorder={updateSubjectRanges}
+                      role="list"
+                      aria-label="بازه‌های درس؛ برای جابه‌جایی از دستگیره یا کلیدهای جهت بالا و پایین استفاده کنید"
+                      className="space-y-2"
+                    >
+                      {draft.ranges.map((range, index) => (
+                        <RangeEditor
+                          key={range.id}
+                          range={range}
+                          index={index}
+                          total={draft.ranges.length}
+                          testCount={countTestsInRange(range.range, range.step)}
+                          onChange={(changes) =>
+                            updateSubjectRanges(
+                              draft.ranges.map((item) =>
+                                item.id === range.id ? { ...item, ...changes } : item,
+                              ),
+                            )
+                          }
+                          onRemove={() =>
+                            updateSubjectRanges(
+                              draft.ranges.filter((item) => item.id !== range.id),
+                            )
+                          }
+                          onMove={(direction) => moveRange(index, direction)}
+                        />
+                      ))}
+                    </Reorder.Group>
 
                     <p className="mt-2 text-xs leading-5 text-slate-500">
-                      برای هر بازه، گام مستقل تعیین کنید. مثلاً بازهٔ 100-120 با
-                      گام 2، تست‌های 100، 102، 104 و ... را شامل می‌شود.
+                      هر بازه می‌تواند گام و یادداشت مستقل داشته باشد؛ با دستگیرهٔ کنار هر ردیف هم ترتیب را عوض کنید.
                     </p>
                   </div>
 
@@ -1114,5 +1177,121 @@ function Stat({
       </div>
       <p className="text-2xl font-semibold tracking-tight">{value}</p>
     </div>
+  );
+}
+
+function RangeEditor({
+  range,
+  index,
+  total,
+  testCount,
+  onChange,
+  onRemove,
+  onMove,
+}: {
+  range: RangeDraft;
+  index: number;
+  total: number;
+  testCount: number;
+  onChange: (changes: Partial<RangeDraft>) => void;
+  onRemove: () => void;
+  onMove: (direction: -1 | 1) => void;
+}) {
+  const dragControls = useDragControls();
+
+  return (
+    <Reorder.Item
+      as="div"
+      value={range}
+      role="listitem"
+      dragListener={false}
+      dragControls={dragControls}
+      whileDrag={{
+        scale: 1.015,
+        zIndex: 10,
+        boxShadow: '0 14px 28px rgba(0,0,0,.38)',
+      }}
+      transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+      className="touch-pan-y"
+    >
+      <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-end gap-3 rounded-xl border border-white/10 bg-white/[.025] p-3 sm:grid-cols-[auto_minmax(0,1.3fr)_100px_minmax(140px,1fr)_auto]">
+        <button
+          type="button"
+          onPointerDown={(event) => dragControls.start(event)}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowUp') {
+              event.preventDefault();
+              onMove(-1);
+            } else if (event.key === 'ArrowDown') {
+              event.preventDefault();
+              onMove(1);
+            }
+          }}
+          aria-label={`بازهٔ ${index + 1} از ${total}. با کشیدن یا کلیدهای جهت بالا و پایین جابه‌جا کنید.`}
+          aria-keyshortcuts="ArrowUp ArrowDown"
+          title="برای جابه‌جایی بکشید"
+          className="icon-button row-span-3 min-h-10 cursor-grab touch-none self-center active:cursor-grabbing sm:row-span-1 sm:self-end"
+        >
+          <GripVertical size={17} aria-hidden="true" />
+        </button>
+
+        <div className="min-w-0">
+          <label className="field-label">
+            بازهٔ {index + 1}
+            <span className="mr-1.5 text-teal-300">({testCount} تست)</span>
+          </label>
+          <input
+            value={range.range}
+            onChange={(event) => onChange({ range: event.target.value })}
+            className="field-input"
+            placeholder="مثلاً ۱۰۰-۱۲۰"
+            dir="ltr"
+            aria-label={`بازهٔ ${index + 1}`}
+          />
+        </div>
+
+        <div>
+          <label className="field-label" htmlFor={`${range.id}-step`}>
+            گام
+          </label>
+          <input
+            id={`${range.id}-step`}
+            type="number"
+            min={1}
+            step={1}
+            value={range.step}
+            onChange={(event) => onChange({ step: event.target.value })}
+            className="field-input"
+            dir="ltr"
+          />
+        </div>
+
+        <div className="min-w-0">
+          <label className="field-label" htmlFor={`${range.id}-note`}>
+            یادداشت کوتاه
+          </label>
+          <input
+            id={`${range.id}-note`}
+            type="text"
+            maxLength={120}
+            value={range.note}
+            onChange={(event) => onChange({ note: event.target.value })}
+            className="field-input"
+            placeholder="مثلاً تمرین فصل تابع"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={onRemove}
+          disabled={total === 1}
+          className="icon-button col-start-2 mb-0.5 justify-self-start text-rose-300 disabled:cursor-not-allowed disabled:opacity-30 sm:col-auto sm:justify-self-auto"
+          aria-label={`حذف بازهٔ ${index + 1}`}
+          title="حذف این بازه"
+        >
+          <Trash2 size={16} />
+        </button>
+      </div>
+    </Reorder.Item>
   );
 }
