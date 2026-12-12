@@ -22,6 +22,7 @@ type Props = {
   plan?: string;
   progress?: SyncedProgress;
   onLoad?: (snapshot: Snapshot) => void;
+  hidden?: boolean;
 };
 
 export default function AdminPlanSync({
@@ -29,6 +30,7 @@ export default function AdminPlanSync({
   plan = '',
   progress = { doneParts: {}, doneCarryovers: {} },
   onLoad,
+  hidden = false,
 }: Props) {
   const [secret, setSecret] = useState('');
   const [remember, setRemember] = useState(false);
@@ -265,6 +267,8 @@ export default function AdminPlanSync({
       setBusy(false);
     }
   }
+
+  if (hidden) return null;
 
   return (
     <section className="surface-card mb-5 p-4 sm:p-5">

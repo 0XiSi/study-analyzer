@@ -31,7 +31,6 @@ import {
 import LivelyButton from "@/components/TutorialButton";
 import Link from "next/link";
 import FirstVisitDialog from "@/components/TutorialDialog";
-import AdminPlanSync from "@/components/AdminPlanSync";
 
 const starter: PlannerConfig = {
   days: 5,
@@ -672,10 +671,6 @@ export default function PlannerPage() {
             </button>
           </div>
         )}
-
-        <AdminPlanSync mode="save" plan={output} />
-
-
 
         <div className="grid w-full min-w-0 grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,.95fr)]">
           <div className="w-full min-w-0 space-y-6">

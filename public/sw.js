@@ -1,5 +1,5 @@
 const CACHE_NAME = 'study-analyzer-shell-v1';
-const ROUTES = ['/', '/planner', '/analyze', '/timer', '/train', '/learn'];
+const ROUTES = ['/', '/planner', '/admin', '/analyze', '/timer', '/train', '/learn'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {

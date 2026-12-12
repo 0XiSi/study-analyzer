@@ -7,6 +7,7 @@ import { BookOpen } from 'lucide-react';
 const navItems = [
   { href: '/', label: 'نمایشگر برنامه' },
   { href: '/planner', label: 'برنامه‌ریز' },
+  { href: '/admin', label: 'مدیریت' },
   { href: '/timer', label: 'تایمر' },
   { href: '/analyze', label: 'روند مطالعه' },
   { href: '/train', label: 'تمرین شیمی' },

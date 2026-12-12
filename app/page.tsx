@@ -1191,6 +1191,7 @@ export default function Page() {
           plan={planText}
           progress={progressForSync}
           onLoad={loadAdminPlan}
+          hidden
         />
 
         {/* Upload */}
