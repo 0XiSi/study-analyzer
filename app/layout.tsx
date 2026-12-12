@@ -3,6 +3,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 import localFont from 'next/font/local';
 import Header from '@/components/Header';
+import OfflineSupport from '@/components/OfflineSupport';
+import SitePreferences from '@/components/SitePreferences';
 import { Analytics } from '@vercel/analytics/next';
 
 const vazirmatn = localFont({
@@ -40,6 +42,7 @@ const vazirmatn = localFont({
 export const metadata: Metadata = {
   title: 'سامانهٔ مطالعه',
   description: 'ابزارهای برنامه‌ریزی و تحلیل مطالعه برای کنکور',
+  manifest: '/manifest.webmanifest',
 };
 
 export default function RootLayout({
@@ -54,6 +57,8 @@ export default function RootLayout({
       className={`${vazirmatn.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-vazirmatn">
+        <OfflineSupport />
+        <SitePreferences />
         <Header />
 
         <main className="w-full flex-1">

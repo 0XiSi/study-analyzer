@@ -31,6 +31,7 @@ import {
 import LivelyButton from "@/components/TutorialButton";
 import Link from "next/link";
 import FirstVisitDialog from "@/components/TutorialDialog";
+import AdminPlanSync from "@/components/AdminPlanSync";
 
 const starter: PlannerConfig = {
   days: 5,
@@ -671,6 +672,8 @@ export default function PlannerPage() {
             </button>
           </div>
         )}
+
+        <AdminPlanSync mode="save" plan={output} />
 
 
 

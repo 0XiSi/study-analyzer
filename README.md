@@ -20,6 +20,16 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Private admin plan sync
+
+Set `ADMIN_PLAN_SECRET` as a Vercel environment variable for Production and Preview. Use a long, randomly generated secret and keep it private. The planner's **فضای خصوصی مدیر** panel saves the current plan; the viewer's matching panel loads it on another device. Progress is synced after loading the private plan. The admin API also requires `MONGODB_URI`.
+
+The secret is never embedded in the site bundle. It is sent to the server only in an HTTPS Authorization header. On a personal device, enable **ذخیرهٔ کلید روی همین دستگاه** to remember it between browser sessions. If the site is offline, locally saved progress queues and syncs when connectivity returns. If multiple devices edit progress while offline, the most recently synced snapshot replaces the prior one.
+
+## Offline use
+
+The site registers a service worker and caches its pages and assets after the first online visit. Previously loaded pages and local tools remain available offline; remote admin-plan loading requires internet, while queued progress syncs after reconnecting.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

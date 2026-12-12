@@ -59,6 +59,10 @@
   --surface-raised: #132238;
   --line: rgba(148, 170, 197, 0.16);
   --accent: #18b8a8;
+  --theme-accent: #18b8a8;
+  --theme-strong: #0f9f92;
+  --theme-soft: #82e8da;
+  --theme-glow: 24, 184, 168;
 }
 
 * {
@@ -75,7 +79,7 @@ body {
   min-height: 100%;
   margin: 0;
   background:
-    radial-gradient(ellipse at 85% 0%, rgba(24, 184, 168, 0.09), transparent 34rem),
+    radial-gradient(ellipse at 85% 0%, rgba(var(--theme-glow), 0.09), transparent 34rem),
     var(--background);
   color: var(--foreground);
   font-family: var(--font-vazirmatn), sans-serif;
@@ -122,7 +126,7 @@ textarea {
 
 .page-eyebrow {
   margin: 0 0 0.4rem;
-  color: #82e8da;
+  color: var(--theme-soft);
   font-size: 0.8rem;
   font-weight: 700;
 }
@@ -166,14 +170,14 @@ textarea {
 }
 
 .btn-primary {
-  border: 1px solid rgba(67, 213, 195, 0.35);
-  background: #0f9f92;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 40%, transparent);
+  background: var(--theme-strong);
   padding: 0.65rem 0.9rem;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #0c887e;
+  background: color-mix(in srgb, var(--theme-strong) 82%, black);
 }
 
 .btn-secondary {
@@ -185,8 +189,8 @@ textarea {
 
 .btn-secondary:hover:not(:disabled),
 .icon-button:hover:not(:disabled) {
-  border-color: rgba(67, 213, 195, 0.38);
-  background: rgba(24, 184, 168, 0.1);
+  border-color: color-mix(in srgb, var(--theme-accent) 40%, transparent);
+  background: color-mix(in srgb, var(--theme-accent) 10%, transparent);
 }
 
 .icon-button {
@@ -224,12 +228,73 @@ textarea {
 }
 
 .field-input:focus {
-  border-color: rgba(67, 213, 195, 0.7);
-  box-shadow: 0 0 0 3px rgba(24, 184, 168, 0.14);
+  border-color: color-mix(in srgb, var(--theme-accent) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent) 14%, transparent);
 }
 
 .field-input::placeholder {
   color: #657991;
+}
+
+.page-eyebrow,
+.text-teal-200,
+.text-teal-300,
+.text-indigo-200,
+.text-indigo-300,
+.text-indigo-400,
+.text-blue-200,
+.text-blue-300,
+.text-blue-400,
+.text-violet-200,
+.text-violet-300,
+.text-violet-400,
+.text-sky-200,
+.text-sky-300,
+.text-sky-400 {
+  color: var(--theme-accent) !important;
+}
+
+.bg-teal-300,
+.bg-teal-400,
+.bg-indigo-600,
+.bg-indigo-500,
+.bg-blue-600,
+.bg-blue-500,
+.bg-violet-600,
+.bg-violet-500,
+.bg-sky-500 {
+  background-color: var(--theme-strong) !important;
+}
+
+.bg-teal-300\/10,
+.bg-teal-400\/10,
+.bg-indigo-500\/10,
+.bg-indigo-500\/15,
+.bg-blue-500\/10,
+.bg-blue-500\/15,
+.bg-violet-300\/10,
+.bg-sky-400\/15 {
+  background-color: color-mix(in srgb, var(--theme-accent) 12%, transparent) !important;
+}
+
+.border-teal-300\/20,
+.border-teal-300\/30,
+.border-teal-300\/50,
+.border-indigo-400\/50,
+.border-blue-400\/50,
+.border-violet-300\/20 {
+  border-color: color-mix(in srgb, var(--theme-accent) 34%, transparent) !important;
+}
+
+.ring-teal-300\/20,
+.ring-blue-400\/25 {
+  --tw-ring-color: color-mix(in srgb, var(--theme-accent) 25%, transparent) !important;
+}
+
+.from-blue-500,
+.to-violet-600 {
+  --tw-gradient-from: var(--theme-strong) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: var(--theme-accent) var(--tw-gradient-to-position) !important;
 }
 
 @media (max-width: 640px) {

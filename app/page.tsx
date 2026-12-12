@@ -19,6 +19,9 @@ import {
   Upload,
 } from "lucide-react";
 import Link from "next/link";
+import AdminPlanSync, {
+  type SyncedProgress,
+} from "@/components/AdminPlanSync";
 
 type Range = {
   from: number;
@@ -611,6 +614,7 @@ function SummaryCard({
 export default function Page() {
   const [days, setDays] = useState<Day[]>([]);
   const [fileName, setFileName] = useState("");
+  const [planText, setPlanText] = useState("");
   const [error, setError] = useState("");
 
   /*
@@ -629,6 +633,11 @@ export default function Page() {
 
   const [doneCarryovers, setDoneCarryovers] =
     useState<Record<string, boolean>>({});
+
+  const progressForSync = useMemo(
+    () => ({ doneParts, doneCarryovers }),
+    [doneParts, doneCarryovers],
+  );
 
   const [progressPopup, setProgressPopup] =
     useState<ProgressPopup | null>(null);
@@ -669,6 +678,7 @@ export default function Page() {
             savedAt: Date.now(),
           })
         );
+        setPlanText(incomingText);
         // A different plan should not inherit the previous plan's progress.
         localStorage.removeItem(DONE_KEY);
         localStorage.removeItem(CARRYOVER_DONE_KEY);
@@ -695,6 +705,7 @@ export default function Page() {
 
           if (parsed.length > 0) {
             setDays(parsed);
+            setPlanText(parsedCache.text);
             setFileName(parsedCache.fileName ?? "output.txt");
           }
         }
@@ -1088,6 +1099,7 @@ export default function Page() {
           savedAt: Date.now(),
         })
       );
+      setPlanText(text);
 
       /*
       |--------------------------------------------------------------------------
@@ -1107,6 +1119,37 @@ export default function Page() {
       setError("خواندن فایل انجام نشد.");
     }
   };
+
+  function loadAdminPlan(snapshot: {
+    plan: string;
+    progress: SyncedProgress;
+  }) {
+    const parsed = parseSchedule(snapshot.plan);
+    if (parsed.length === 0) {
+      setError("برنامهٔ همگام‌شده معتبر نیست.");
+      return;
+    }
+
+    localStorage.setItem(
+      CACHE_KEY,
+      JSON.stringify({
+        text: snapshot.plan,
+        fileName: "برنامهٔ خصوصی مدیر",
+        savedAt: Date.now(),
+      }),
+    );
+    localStorage.setItem(DONE_KEY, JSON.stringify(snapshot.progress.doneParts));
+    localStorage.setItem(
+      CARRYOVER_DONE_KEY,
+      JSON.stringify(snapshot.progress.doneCarryovers),
+    );
+    setPlanText(snapshot.plan);
+    setDays(parsed);
+    setFileName("برنامهٔ خصوصی مدیر");
+    setDoneParts(snapshot.progress.doneParts);
+    setDoneCarryovers(snapshot.progress.doneCarryovers);
+    setError("");
+  }
 
   return (
     <div
@@ -1142,6 +1185,13 @@ export default function Page() {
             )}
           </div>
         </header>
+
+        <AdminPlanSync
+          mode="load"
+          plan={planText}
+          progress={progressForSync}
+          onLoad={loadAdminPlan}
+        />
 
         {/* Upload */}
         <label className="mb-4 block cursor-pointer lg:mb-3">
